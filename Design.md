@@ -24,6 +24,39 @@ I think it might be a good idea to focus on the use case of writing nanopass com
 
 ### Indexed GADTs
 
+The idea here is to collect all the different language forms from all languages in the compiler into one big GADT, then index those forms by which languages they live in.
+
+#### Example
+
+For example, given a type family `IsIn` that returns a constraint that its first argument is an element
+of its second argument, we could define a simple language like this:
+
+```haskell
+type family IsIn (l :: LangProj) (ls :: [LangProj]) :: Constraint where
+    IsIn l (l ': ls) = ()
+    IsIn l (z ': ls) = IsIn l ls
+
+-- Languages in our toy compiler: L1, L2, and L3
+data LangProj = L1 | L2 | L3
+
+data Expr l a where
+    Lit :: (IsIn l '[L1, L2, L3]) => a        -> Expr l a
+    Let :: (IsIn l '[L1])         => Expr l a -> Var      -> Expr l a -> Expr l a
+    Lam :: (IsIn l '[L1, L2, L3]) => Var      -> Expr l a -> Expr l a
+    App :: (IsIn l '[L1, L2, L3]) => Expr l a -> Expr l a -> Expr l a
+    Add :: (IsIn l '[L1, L2, L3]) => Expr l a -> Expr l a -> Expr l a
+    Dub :: (IsIn l '[L1, L2])     => Expr l a -> Expr l a
+    Ref :: (IsIn l '[L1, L2, L3]) => Var      -> Expr l a
+```
+
+Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-left-lambda in the first pass, and the second pass turns `Dub` (double a number) into addition.
+
+#### Evaluation
+
+Exhaustiveness checking works in this approach, and it will work with typed ASTs. It also shares structure. As it's written above it isn't easy to share functions across languages, and a solution would have to be worked out to avoid boilerplate.
+
+A big downside is that it *relies* on GADTs, so even a compiler for an untyped AST has to deal with them.
+
 ### Distinct ADT for each Language
 
 ### Datatypes a la carte
