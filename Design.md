@@ -22,6 +22,12 @@ I think it might be a good idea to focus on the use case of writing nanopass com
 
 ## Approaches
 
+### Extensible variants
+
+TODO: explain
+
+See Garrett Morris's Haskell Symposium '15 paper.
+
 ### Indexed GADTs
 
 The idea here is to collect all the different language forms from all languages in the compiler into one big GADT, then index those forms by which languages they live in.
