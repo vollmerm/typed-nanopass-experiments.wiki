@@ -49,7 +49,7 @@ data Expr l a where
     Ref :: (IsIn l '[L1, L2, L3]) => Var      -> Expr l a
 ```
 
-Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-left-lambda in the first pass, and the second pass turns `Dub` (double a number) into addition.
+Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-left-lambda in the first pass, and the second pass turns `Dub` (double a number) into addition. I have a full example of this in the repo under the `GADTs/` folder.
 
 #### Evaluation
 
