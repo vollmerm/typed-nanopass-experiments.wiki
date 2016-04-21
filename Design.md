@@ -59,6 +59,12 @@ A big downside is that it *relies* on GADTs, so even a compiler for an untyped A
 
 ### Distinct ADT for each Language
 
+TODO: explain
+
 ### Datatypes a la carte
 
+TODO: explain
+
 ### Effect handler
+
+TODO: explain
