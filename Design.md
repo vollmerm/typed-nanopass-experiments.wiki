@@ -26,6 +26,8 @@ I think it might be a good idea to focus on the use case of writing nanopass com
 
 The idea here is to collect all the different language forms from all languages in the compiler into one big GADT, then index those forms by which languages they live in.
 
+A lot of Template Haskell would be involved if we used this approach (for example, exposing a `define-languages` form that automatically generated our super-GADT and language types).
+
 #### Example
 
 For example, given a type family `IsIn` that returns a constraint that its first argument is an element
@@ -56,6 +58,8 @@ Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-l
 Exhaustiveness checking works in this approach, and it will work with typed ASTs. It also shares structure. As it's written above it isn't easy to share functions across languages, and a solution would have to be worked out to avoid boilerplate.
 
 A big downside is that it *relies* on GADTs, so even a compiler for an untyped AST has to deal with them.
+
+It would also rely on TH magic, which no one likes.
 
 ### Distinct ADT for each Language
 
