@@ -106,7 +106,7 @@ Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-l
 
 #### Evaluation
 
-Exhaustiveness checking works in this approach, programmers can use explicit recursion or generic traversals, and it will work with typed ASTs. It also shares structure. As it's written above it isn't easy to share functions across languages, but that could potentially be worked out with a slightly more complicated/clever encoding.
+Exhaustiveness checking works in this approach, programmers can use explicit recursion or generic traversals, and it will work with typed ASTs. As it's written above it isn't easy to share functions across languages, but that could potentially be worked out with a slightly more complicated/clever encoding.
 
 A big downside is that it *relies* on GADTs, so even a compiler for an untyped AST has to deal with them. It also requires all the forms of all the languages in the compiler to be collected in one place.
 
