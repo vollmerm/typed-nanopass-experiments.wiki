@@ -12,21 +12,64 @@ I think it might be a good idea to focus on the use case of writing nanopass com
 
 1. Accurate exhaustiveness checking in match clauses. If language `L1` has `N` forms, and language `L2` removes one, then matching against all `N-1` forms in `L2` should be exhaustive, and matching on the removed form should be a type error.
 
-2. Avoid boilerplate when possible. If going from language `L1` to `L2` only requires matching on one form, it should be possible to write a quick-and-dirty pass that just matches on that one form.
+2. Allow direct/explicit recursion on the language representation, rather than relying on predefined recursion schemes.
 
-3. Share functions between languages. If languages `L1` and `L2` both share the same `Lambda` and `Apply` forms, we should be able to write a `free-variables` function that works on terms in either `L1` or `L2`.
+3. Avoid boilerplate when possible. If going from language `L1` to `L2` only requires matching on one form, it should be possible to write a quick-and-dirty pass that just matches on that one form.
 
-4. Operate on typed ASTs. If languages `L1` and `L2` are represented with GADTs and a type-level binding environment, we should be able to write a pass from `L1` to `L2`.
+4. Share functions between languages. If languages `L1` and `L2` both share the same `Lambda` and `Apply` forms, we should be able to write a `free-variables` function that works on terms in either `L1` or `L2`.
 
-5. Shared structure between passes. If language `L1` and `L2` share all but one form, it would be nice if we didn't have to make a completely new value of type `L2` while only changing a few parts of the syntax tree. 
+5. Operate on typed ASTs. If languages `L1` and `L2` are represented with GADTs and a type-level binding environment, we should be able to write a pass from `L1` to `L2`.
+
+6. Shared structure between passes. If language `L1` and `L2` share all but one form, it would be nice if we didn't have to make a completely new value of type `L2` while only changing a few parts of the syntax tree. 
 
 ## Approaches
 
 ### Extensible variants
 
-TODO: explain
+See [Garrett Morris's Haskell Symposium '15 paper](http://homepages.inf.ed.ac.uk/jmorri14/pubs/morris-haskell15-variants.pdf).
 
-See Garrett Morris's Haskell Symposium '15 paper.
+#### Example
+
+```haskell
+data Double e = Double e
+data Plus   e = Plus e e
+data Times  e = Times e e
+data Const  e = Const Int
+data Lamb   e = Lamb e
+data Apply  e = Apply e e
+data Var    e = Var Int
+data Let    e = Let e e
+
+-- desugarDouble
+--   :: (Functor (OutOf (Minus t Lang.Double)),
+--       Without t Lang.Double (Minus t Lang.Double),
+--       Inj Plus (OutOf (Minus t Lang.Double))
+--           (Into Plus (OutOf (Minus t Lang.Double)))) =>
+--      Fix t -> Fix (OutOf (Minus t Lang.Double))
+desugarDouble e =
+  cases ((\(Double e) r ->
+            Fix (inj (Plus (r e) (r e))))
+         ? (const . Fix . fmap desugarDouble)) e
+
+-- desugarLet
+--   :: (Functor (OutOf (Minus t Let)), Without t Let (Minus t Let),
+--       Inj Apply (OutOf (Minus t Let)) (Into Apply (OutOf (Minus t Let))),
+--       Inj
+--         Lamb (OutOf (Minus t Let)) (Into Lamb (OutOf (Minus t Let)))) =>
+--      Fix t -> Fix (OutOf (Minus t Let))
+desugarLet e =
+  cases ((\(Let e1 e2) r ->
+            Fix $ inj $ Apply (Fix $ inj $ Lamb (r e2)) (r e1))
+         ? (const . Fix . fmap desugarLet)) e
+```
+
+The complete code is [here](https://github.com/vollmerm/typed-nanopass-experiments/blob/master/old/extensible/Lang.hs).
+
+#### Evaluation
+
+This is a really cool idea. The programmer can specify negative constraints on languages with `Without`, and many of the types can be inferred.
+
+Unfortunately, I've tried to use it in practice for simple things and it gets cumbersome. You can't write natural code, or even use ordinary Haskell matching or `case` clauses. The presentation in the paper only seems to work well for the *desugaring* a particular form.
 
 ### Indexed GADTs
 
@@ -61,19 +104,33 @@ Here `Lam` is lambda, `Let` is let, etc. The `Let` form is desugared into left-l
 
 #### Evaluation
 
-Exhaustiveness checking works in this approach, and it will work with typed ASTs. It also shares structure. As it's written above it isn't easy to share functions across languages, and a solution would have to be worked out to avoid boilerplate.
+Exhaustiveness checking works in this approach, programmers can use explicit recursion or generic traversals, and it will work with typed ASTs. It also shares structure. As it's written above it isn't easy to share functions across languages, but that could potentially be worked out with a slightly more complicated/clever encoding.
 
-A big downside is that it *relies* on GADTs, so even a compiler for an untyped AST has to deal with them.
+A big downside is that it *relies* on GADTs, so even a compiler for an untyped AST has to deal with them. It also requires all the forms of all the languages in the compiler to be collected in one place.
 
 It would also rely on TH magic, which no one likes.
 
 ### Distinct ADT for each Language
 
-TODO: explain
+#### Example
+
+TODO: add code example
+
+#### Evaluation
+
+Doesn't need any fancy types, which is great. Unfortunately involves a lot of either boilerplate or meta-programming magic, probably both.
 
 ### Datatypes a la carte
 
 TODO: explain
+
+Look at CompData, which is like datatypes a la carte with a thousand pounds of template haskell concrete layered on top.
+
+### Syntactic
+
+TODO: explain
+
+Basically like a nicer version than datatypes a la carte. Allows for more flexible explicit recursion over the language representation.
 
 ### Effect handler
 
