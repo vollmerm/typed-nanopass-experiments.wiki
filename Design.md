@@ -16,7 +16,7 @@ I think it might be a good idea to focus on the use case of writing nanopass com
 
 3. Avoid boilerplate when possible. If going from language `L1` to `L2` only requires matching on one form, it should be possible to write a quick-and-dirty pass that just matches on that one form.
 
-4. Share functions between languages. If languages `L1` and `L2` both share the same `Lambda` and `Apply` forms, we should be able to write a `free-variables` function that works on terms in either `L1` or `L2`.
+4. Share functions between languages. If languages `L1` and `L2` both share the same `Lambda` and `VarRef` forms, we should be able to write a `free-variables` function that works on terms in either `L1` or `L2`.
 
 5. Operate on typed ASTs. If languages `L1` and `L2` are represented with GADTs and a type-level binding environment, we should be able to write a pass from `L1` to `L2`.
 
