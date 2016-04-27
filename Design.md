@@ -71,6 +71,8 @@ This is a really cool idea. The programmer can specify negative constraints on l
 
 Unfortunately, I've tried to use it in practice for simple things and it gets cumbersome. You can't write natural code, or even use ordinary Haskell matching or `case` clauses. The presentation in the paper only seems to work well for the *desugaring* a particular form.
 
+Also, I think it relies on `UndecidableInstances`, but I'd have to read the paper again to see for sure.
+
 ### Indexed GADTs
 
 The idea here is to collect all the different language forms from all languages in the compiler into one big GADT, then index those forms by which languages they live in.
