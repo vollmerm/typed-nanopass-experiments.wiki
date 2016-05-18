@@ -40,16 +40,27 @@ data Apply  e = Apply e e
 data Var    e = Var Int
 data Let    e = Let e e
 
--- desugarDouble
---   :: (Functor (OutOf (Minus t Lang.Double)),
---       Without t Lang.Double (Minus t Lang.Double),
---       Inj Plus (OutOf (Minus t Lang.Double))
---           (Into Plus (OutOf (Minus t Lang.Double)))) =>
---      Fix t -> Fix (OutOf (Minus t Lang.Double))
-desugarDouble e =
-  cases ((\(Double e) r ->
-            Fix (inj (Plus (r e) (r e))))
-         ? (const . Fix . fmap desugarDouble)) e
+data (f :+: g) e = Inl (f e) | Inr (g e)
+
+(.+) :: Inj Plus e (Into Plus e) => Fix e -> Fix e -> Fix e
+a .+ b = Fix $ inj $ Plus a b
+
+cases :: (u (Fix u) -> (Fix u -> t) -> t) -> Fix u -> t
+cases cs = f where f (Fix e) = cs e f
+
+boiler :: Functor t => t a -> (a -> Fix t) -> Fix t
+boiler e f = Fix $ f <$> e
+
+desugarDouble
+  :: (Functor (OutOf (Minus t Lang.Double)),
+      Without t Lang.Double (Minus t Lang.Double),
+      Inj Plus (OutOf (Minus t Lang.Double))
+          (Into Plus (OutOf (Minus t Lang.Double)))) =>
+     Fix t -> Fix (OutOf (Minus t Lang.Double))
+-- desugarDouble :: _ => Fix t -> Fix (OutOf (Minus t Lang.Double))
+desugarDouble = cases
+  $ (\(Double e) r -> r e .+ r e)
+  ? boiler
 
 -- desugarLet
 --   :: (Functor (OutOf (Minus t Let)), Without t Let (Minus t Let),
